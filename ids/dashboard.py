@@ -84,7 +84,11 @@ footer{color:var(--muted);text-align:center;padding:30px 0;font-size:13px;border
 
 <section class="sec" id="viz"><div class="eyebrow">Analytics</div><h2>Anomaly visualizations</h2>
 <div class="grid g2"><img src="../reports/figures/anomaly_clusters.png" alt="clusters"><img src="../reports/figures/threat_heatmap.png" alt="heatmap">
-<img src="../reports/figures/timeseries.png" alt="timeseries"><img src="../reports/figures/score_distribution.png" alt="scores"></div></section>
+<img src="../reports/figures/timeseries.png" alt="timeseries"><img src="../reports/figures/score_distribution.png" alt="scores">
+<img src="../reports/figures/decision_boundary.png" alt="decision boundary"><img src="../reports/figures/roc_curve.png" alt="roc">
+<img src="../reports/figures/confusion_matrix.png" alt="confusion matrix"><img src="../reports/figures/detection_per_attack.png" alt="per attack"></div>
+<p style="text-align:center;margin-top:22px"><a class="btn" href="../reports/forensic_report.md">Forensic report</a>
+<a class="btn" style="background:var(--panel2)" href="../reports/periodic/">Daily / weekly reports</a></p></section>
 <footer>ZeroShield AI IDS/IPS &middot; Information Security, Fall 2026 &middot; Complex Computing Problem</footer></div>
 <div id="toast"></div>
 <script>
@@ -93,7 +97,7 @@ const pct=x=>(x*100).toFixed(1)+'%';
 const st=[["Detection accuracy",pct(M.detection_accuracy),"gr"],["False positive rate",pct(M.false_positive_rate),"or"],
 ["Threats detected",S.total_threats_detected.toLocaleString(),"red"],["Zero-day anomalies",S.zero_day_anomalies.toLocaleString(),"red"],
 ["Packets analyzed",S.total_packets_analyzed.toLocaleString(),""],["Speed",M.processing_speed_pps.toFixed(0)+" pkt/s",""],
-["Avg response",M.avg_response_ms+" ms",""],["IPs auto-blocked",S.blocked_ips,"or"]];
+["Avg response",M.avg_response_ms+" ms",""],["ROC AUC",M.roc_auc.toFixed(3),"gr"]];
 document.getElementById('stats').innerHTML=st.map(s=>`<div class="card stat ${s[2]}"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
 document.getElementById('per').innerHTML=Object.entries(M.per_attack).map(([k,v])=>{const r=v.flow_detection_rate*100,c=r>=80?'var(--green)':r>=50?'var(--orange)':'var(--red)';
 return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${k}</span><span>${r.toFixed(0)}%</span></div><div class="bar"><i style="width:${r}%;background:${c}"></i></div></div>`}).join('');

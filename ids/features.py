@@ -53,13 +53,22 @@ class PortStats:
         return -math.log10((f + 0.5) / (self.total + 1.0))
 
 
+def flow_key(p: dict) -> tuple:
+    """Direction-independent flow key."""
+    a, b = (p["src"], p["sport"]), (p["dst"], p["dport"])
+    return (p["proto"],) + tuple(sorted([a, b]))
+
+
+def flow_id(key: tuple) -> str:
+    return "{}|{}:{}|{}:{}".format(key[0], *key[1], *key[2])
+
+
 def build_flows(packets: list[dict], port_stats: PortStats | None = None) -> pd.DataFrame:
     """Aggregate one window of packet records into a flow feature table."""
     port_stats = port_stats or PortStats()
     flows: dict = {}
     for p in packets:
-        a, b = (p["src"], p["sport"]), (p["dst"], p["dport"])
-        key = (p["proto"],) + (tuple(sorted([a, b])))
+        key = flow_key(p)
         f = flows.get(key)
         if f is None:
             # initiator = higher port (client side); tie -> first packet's src.
@@ -69,7 +78,8 @@ def build_flows(packets: list[dict], port_stats: PortStats | None = None) -> pd.
             else:
                 s_, d_, sp_, dp_ = p["dst"], p["src"], p["dport"], p["sport"]
             f = flows[key] = {"src": s_, "dst": d_, "sport": sp_,
-                              "dport": dp_, "proto": p["proto"], "pk": []}
+                              "dport": dp_, "proto": p["proto"], "pk": [],
+                              "fid": flow_id(key)}
         f["pk"].append(p)
 
     rows = []
@@ -83,7 +93,7 @@ def build_flows(packets: list[dict], port_stats: PortStats | None = None) -> pd.
         iat = np.diff(np.sort(ts)) if n > 1 else np.array([0.0])
         dur = float(ts.max() - ts.min())
         rows.append({
-            "ts": float(ts.min()), "src": f["src"], "dst": f["dst"],
+            "flow_id": f["fid"], "ts": float(ts.min()), "src": f["src"], "dst": f["dst"],
             "sport": f["sport"], "dport": f["dport"], "proto": f["proto"],
             "n_pkts": n, "duration": dur,
             "rate": n / max(dur, 1.0),

@@ -5,6 +5,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import auc, roc_curve
 from matplotlib.colors import LinearSegmentedColormap
 
 from .config import FIG_DIR, THEME as T
@@ -120,3 +122,60 @@ def detection_bars(metrics):
     _style(ax, "Detection rate per (unseen) attack type")
     ax.set_xlabel("% of attack flows flagged")
     return _save(fig, "detection_per_attack.png")
+
+
+def confusion_matrix_plot(metrics):
+    c = metrics["confusion"]
+    m = np.array([[c["TN"], c["FP"]], [c["FN"], c["TP"]]])
+    cmap = LinearSegmentedColormap.from_list("cm", [T["panel"], T["blue"]])
+    fig, ax = _fig(5, 4.4)
+    ax.imshow(np.log10(m + 1), cmap=cmap)
+    for i in range(2):
+        for j in range(2):
+            ax.text(j, i, f"{m[i, j]:,}", ha="center", va="center", fontsize=15,
+                    color=T["orange"] if i != j else T["text"], fontweight="bold")
+    ax.set_xticks([0, 1]); ax.set_xticklabels(["Pred normal", "Pred threat"])
+    ax.set_yticks([0, 1]); ax.set_yticklabels(["Actual normal", "Actual attack"])
+    _style(ax, "Confusion matrix (flow level)"); ax.grid(False)
+    return _save(fig, "confusion_matrix.png")
+
+
+def roc_plot(flows, labels):
+    y = (flows["src"].map(labels).fillna("normal") != "normal").astype(int)
+    fpr, tpr, _ = roc_curve(y, flows["threat_score"])
+    fig, ax = _fig(5.6, 4.6)
+    ax.plot(fpr, tpr, color=T["cyan"], lw=2.2, label=f"threat score (AUC = {auc(fpr, tpr):.3f})")
+    ax.plot([0, 1], [0, 1], color=T["muted"], ls="--", lw=1)
+    ax.set_xlabel("False positive rate"); ax.set_ylabel("True positive rate")
+    _style(ax, "ROC curve"); ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
+    ax.legend(facecolor=T["panel"], edgecolor=T["panel2"], labelcolor=T["text"], loc="lower right")
+    return _save(fig, "roc_curve.png")
+
+
+def decision_boundary(train_flows, test_flows, labels, seed=42):
+    """2-D PCA projection of the feature space with an Isolation Forest
+    decision boundary fitted on NORMAL training flows (illustration)."""
+    Xtr = to_matrix(train_flows)
+    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-9
+    pca = PCA(2, random_state=seed).fit((Xtr - mu) / sd)
+    P = pca.transform((Xtr - mu) / sd)
+    clf = IsolationForest(n_estimators=150, max_samples=256, random_state=seed).fit(P)
+    Pt = pca.transform((to_matrix(test_flows) - mu) / sd)
+    truth = test_flows["src"].map(labels).fillna("normal").to_numpy()
+    xs = np.linspace(min(P[:, 0].min(), Pt[:, 0].min()) - 1, np.percentile(Pt[:, 0], 99.5), 240)
+    ys = np.linspace(np.percentile(Pt[:, 1], 0.5), np.percentile(Pt[:, 1], 99.5), 240)
+    gx, gy = np.meshgrid(xs, ys)
+    z = clf.decision_function(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
+    fig, ax = _fig(8, 5.2)
+    ax.contourf(gx, gy, z, levels=[z.min(), 0, z.max()], colors=[T["panel2"], T["panel"]], alpha=.9)
+    ax.contour(gx, gy, z, levels=[0], colors=[T["orange"]], linewidths=2)
+    ax.scatter(P[:, 0], P[:, 1], s=6, c=T["blue"], alpha=.5, label="normal (training)", linewidths=0)
+    rng = np.random.RandomState(seed)
+    atk = np.where(truth != "normal")[0]
+    atk = rng.choice(atk, min(len(atk), 700), replace=False)
+    ax.scatter(Pt[atk, 0], Pt[atk, 1], s=14, c=T["red"], alpha=.7, label="attacks (unseen)", linewidths=0)
+    ax.set_xlim(xs[0], xs[-1]); ax.set_ylim(ys[0], ys[-1])
+    _style(ax, "Decision boundary (orange) learned from normal traffic - 2-D PCA view")
+    ax.set_xlabel("PC1"); ax.set_ylabel("PC2")
+    ax.legend(facecolor=T["panel"], edgecolor=T["panel2"], labelcolor=T["text"], loc="upper right")
+    return _save(fig, "decision_boundary.png")

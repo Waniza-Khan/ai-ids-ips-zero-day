@@ -61,3 +61,55 @@ def write_markdown(summary: dict, path):
     L += ["", "## IPS actions taken", "", "| Action | Count |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in s["actions"].items()]
     Path(path).write_text("\n".join(L) + "\n")
+
+
+def period_summary(df: pd.DataFrame) -> dict:
+    """Summary for one period (day/week) from scored flows only."""
+    thr = df[df["label"] != "Normal"]
+    top = (thr.groupby("src").agg(flagged_flows=("src", "size"), max_score=("threat_score", "max"),
+                                  zero_day_flows=("label", lambda x: int((x == "Zero-Day Threat").sum())),
+                                  packets=("_pkts", "sum"))
+           .sort_values(["flagged_flows", "max_score"], ascending=False).head(10))
+    peak = _hour(thr["ts"]).value_counts().head(5) if len(thr) else pd.Series(dtype=int)
+    return {
+        "total_packets_analyzed": int(df["_pkts"].sum()), "packets_received": int(df["_pkts"].sum()),
+        "packets_dropped_corrupt_or_non_ip": 0, "total_flows": int(len(df)),
+        "total_threats_detected": int(len(thr)),
+        "zero_day_anomalies": int((df["label"] == "Zero-Day Threat").sum()),
+        "suspicious_flows": int((df["label"] == "Suspicious").sum()),
+        "unique_malicious_ips": int(thr["src"].nunique()),
+        "top_malicious_ips": [],
+        "peak_attack_hours": [{"hour": h, "flagged_flows": int(c)} for h, c in peak.items()],
+        "actions": {k: int(v) for k, v in df["action"].value_counts().items()},
+        "blocked_ips": int((df["action"] == "BLOCK_IP").sum()),
+        "log_integrity": {"ok": True, "entries": 0, "message": "see main report"},
+        "_top": top,
+    }
+
+
+def write_periodic(flows: pd.DataFrame, outdir, log_path=None):
+    """Daily and weekly forensic reports (UTC) -> reports/periodic/."""
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    dt = pd.to_datetime(flows["ts"], unit="s", utc=True)
+    iso = dt.dt.isocalendar()
+    groups = {"daily": dt.dt.strftime("%Y-%m-%d"),
+              "weekly": iso["year"].astype(str) + "-W" + iso["week"].astype(str).str.zfill(2)}
+    written = []
+    ok, n, msg = verify_log(log_path) if log_path else (True, 0, "")
+    for kind, key in groups.items():
+        for name, g in flows.groupby(key):
+            sm = period_summary(g)
+            top = sm.pop("_top")
+            sm["top_malicious_ips"] = [
+                {"ip": ip, "flagged_flows": int(r.flagged_flows), "max_score": float(r.max_score),
+                 "zero_day_flows": int(r.zero_day_flows), "packets": int(r.packets)}
+                for ip, r in top.iterrows()]
+            sm["log_integrity"] = {"ok": ok, "entries": n, "message": msg}
+            path = out / f"{kind}_{name}.md"
+            write_markdown(sm, path)
+            txt = path.read_text().replace("# Forensic Report — AI IDS/IPS",
+                                           f"# {kind.title()} Forensic Report — {name} (UTC)", 1)
+            path.write_text(txt)
+            written.append(path)
+    return written
