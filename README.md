@@ -1,2 +1,75 @@
 # ai-ids-ips-zero-day
+
 AI-powered IDS/IPS that detects zero-day network attacks using ML anomaly detection, threat scoring, and automated blocking.
+
+*Information Security (Fall 2026) — Complex Computing Problem, BS(CS), CLO3.*
+
+## How the AI is integrated
+
+```
+PCAP / live ─► capture.py ─► features.py ─► model.py ─► scoring.py ─► ips.py ─► logger.py ─► report/dashboard
+ (Scapy)      clean+normalise  flow features  ML anomaly   0-100 score   block/drop/   hash-chained   forensics,
+                               (entropy, ...) detector     + 3 classes   throttle      secure log     figures
+```
+
+1. **Capture and clean** (`ids/capture.py`): read packets from a PCAP or a live interface with Scapy, drop corrupt and non-IP frames, and normalise fields.
+2. **Feature engineering** (`ids/features.py`): packets are grouped into 10 s windows and bidirectional flows. Each flow gets 26 features: size mean, std and entropy, payload byte entropy, TCP flag ratios, flow duration, inter-arrival stats, reply ratio, port rarity, and context (how many ports and hosts a source touches, how many sources hit one destination).
+3. **ML detection** (`ids/model.py`): an **unsupervised** Isolation Forest (default) or One-Class SVM is trained on **normal traffic only**. There are no signatures and no attack labels, so every attack is "unseen". That is what makes it zero-day capable. Both models are lightweight (a few hundred KB, they run on a laptop).
+4. **Probability model**: raw anomaly scores are calibrated against normal traffic with an empirical CDF, giving `p_abnormal`, the likelihood that a flow is more anomalous than normal behaviour.
+5. **Threat score 0-100** (`ids/scoring.py`):
+   `score = 100 × (0.65·A + 0.15·C + 0.10·R + 0.10·P)`
+   A = ML anomaly magnitude, C = source/destination context, R = request rate, P = port / payload rarity (C, R, P are z-scores against normal traffic).
+   Classes: **Normal** (< 40), **Suspicious** (40-65), **Zero-Day Threat** (>= 65).
+6. **IPS response** (`ids/ips.py`): Suspicious → throttle, Zero-Day → drop flow, score >= 85 or 5 flagged flows from one IP → block IP. Firewall rules are generated as `iptables` commands (simulated by default, real with `--enforce` as root). Infrastructure IPs are never blocked. IPs are validated before any command is built.
+7. **Analyst override** (`scripts/override.py` or the dashboard): force allow / block an IP. Overrides are applied immediately and logged.
+8. **Tamper-resistant logs** (`ids/logger.py`): JSONL where each entry is `HMAC-SHA256(key, previous_hash + entry)`. Editing, deleting or reordering any line breaks verification (`scripts/verify_logs.py`). Set the key with `IDS_LOG_KEY`.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python scripts/generate_traffic.py        # (optional) regenerate data/*.pcap
+python scripts/train.py                   # train on benign traffic (--model ocsvm for One-Class SVM)
+python scripts/run_ids.py                 # replay data/test_mixed.pcap through the IDS/IPS
+python -m scripts.evaluate                # metrics + figures + forensic report + dashboard
+python scripts/verify_logs.py             # check log integrity
+python scripts/serve_dashboard.py         # SOC dashboard: http://127.0.0.1:8000/dashboard/
+python scripts/override.py allow 198.51.100.10 --analyst waniza --reason "known scanner"
+sudo python scripts/run_ids.py --live eth0   # live capture (root)
+pytest                                    # unit tests
+```
+
+## Results (synthetic data, attacks unseen in training)
+
+| | Isolation Forest | One-Class SVM |
+|---|---|---|
+| Accuracy | 98.8% | 99.6% |
+| False positive rate | 0.17% | 0.70% |
+| Macro recall per attack type | 76.4% | 99.7% |
+| Speed | ~1,100 pkt/s | ~1,600 pkt/s |
+| Response time | 0.03 ms | 0.03 ms |
+
+Isolation Forest misses SSH brute force (9%). See `reports/performance_evaluation.md` for the per-attack breakdown and limitations.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `ids/` | core package (capture, features, model, scoring, ips, logger, report, visualize, dashboard) |
+| `scripts/` | train, run, evaluate, override, verify logs, serve dashboard, traffic generator |
+| `data/` | `train_normal.pcap`, `test_mixed.pcap`, `labels.json` (evaluation only) |
+| `reports/` | forensic report, performance evaluation, metrics JSON, figures |
+| `dashboard/index.html` | dark-navy SOC dashboard |
+| `tests/` | pytest suite |
+
+## Deliverables mapping
+
+Prototype → `ids/`, `scripts/` · Dataset → `data/` · Visualizations → `reports/figures/` · Performance report → `reports/performance_evaluation.md` · Methodology → this README · Forensic report → `reports/forensic_report.md`.
+
+## Security recommendations for the enterprise
+
+* Retrain the model regularly on fresh benign traffic and review the 99th-percentile score drift.
+* Keep a human in the loop for blocks on business-critical IPs (use the allow-list / override).
+* Ship logs to write-once storage and keep `IDS_LOG_KEY` in a secrets manager, not in the repo.
+* Combine with rate-limiting at the edge so spoofed-source floods are handled upstream.
+* Validate on real captures (CIC-IDS2017, UNSW-NB15) before production use.

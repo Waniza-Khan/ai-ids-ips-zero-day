@@ -1,0 +1,126 @@
+{
+  "iforest": {
+    "confusion": {
+      "TP": 3540,
+      "FP": 7,
+      "TN": 4145,
+      "FN": 85
+    },
+    "detection_accuracy": 0.9882,
+    "precision": 0.998,
+    "recall": 0.9766,
+    "f1": 0.9872,
+    "false_positive_rate": 0.0017,
+    "true_zero_day_detection_rate": 0.9766,
+    "macro_recall_per_attack_type": 0.7644,
+    "attacker_ips_detected": "1561/1561",
+    "per_attack": {
+      "c2_beacon": {
+        "flows": 11,
+        "flow_detection_rate": 0.9091,
+        "ips_mitigated_rate": 0.9091,
+        "mean_score": 42.5
+      },
+      "data_exfiltration": {
+        "flows": 4,
+        "flow_detection_rate": 0.75,
+        "ips_mitigated_rate": 0.75,
+        "mean_score": 43.8
+      },
+      "dns_tunneling": {
+        "flows": 150,
+        "flow_detection_rate": 0.8333,
+        "ips_mitigated_rate": 0.8333,
+        "mean_score": 42.9
+      },
+      "port_scan": {
+        "flows": 400,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 73.6
+      },
+      "ssh_bruteforce": {
+        "flows": 64,
+        "flow_detection_rate": 0.0938,
+        "ips_mitigated_rate": 0.0938,
+        "mean_score": 31.5
+      },
+      "syn_flood": {
+        "flows": 2996,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 66.3
+      }
+    },
+    "processing_speed_pps": 1105.5,
+    "avg_response_ms": 0.027,
+    "mitigated_packets_after_block": 1067,
+    "log_integrity": {
+      "ok": true,
+      "entries": 5018
+    },
+    "model": "iforest"
+  },
+  "ocsvm": {
+    "confusion": {
+      "TP": 3624,
+      "FP": 29,
+      "TN": 4123,
+      "FN": 1
+    },
+    "detection_accuracy": 0.9961,
+    "precision": 0.9921,
+    "recall": 0.9997,
+    "f1": 0.9959,
+    "false_positive_rate": 0.007,
+    "true_zero_day_detection_rate": 0.9997,
+    "macro_recall_per_attack_type": 0.9974,
+    "attacker_ips_detected": "1561/1561",
+    "per_attack": {
+      "c2_beacon": {
+        "flows": 11,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 75.0
+      },
+      "data_exfiltration": {
+        "flows": 4,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 75.0
+      },
+      "dns_tunneling": {
+        "flows": 150,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 75.9
+      },
+      "port_scan": {
+        "flows": 400,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 90.0
+      },
+      "ssh_bruteforce": {
+        "flows": 64,
+        "flow_detection_rate": 0.9844,
+        "ips_mitigated_rate": 0.9844,
+        "mean_score": 72.5
+      },
+      "syn_flood": {
+        "flows": 2996,
+        "flow_detection_rate": 1.0,
+        "ips_mitigated_rate": 1.0,
+        "mean_score": 80.0
+      }
+    },
+    "processing_speed_pps": 1673.5,
+    "avg_response_ms": 0.03,
+    "mitigated_packets_after_block": 1571,
+    "log_integrity": {
+      "ok": true,
+      "entries": 5124
+    },
+    "model": "ocsvm"
+  }
+}
