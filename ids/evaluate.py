@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+from sklearn.metrics import roc_auc_score
 import pandas as pd
 
 from .logger import verify_log
@@ -33,6 +34,7 @@ def evaluate(flows: pd.DataFrame, labels: dict, stats: dict, log_path) -> dict:
         "true_zero_day_detection_rate": round(rec, 4),
         "macro_recall_per_attack_type": round(float(np.mean([v["flow_detection_rate"] for v in per.values()])), 4),
         "attacker_ips_detected": f"{int(hosts.sum())}/{len(hosts)}",
+        "roc_auc": round(float(roc_auc_score(atk, df["threat_score"])), 4),
         "per_attack": per,
         "processing_speed_pps": round(stats["packets_per_sec"], 1),
         "avg_response_ms": round(stats["avg_response_ms"], 3),

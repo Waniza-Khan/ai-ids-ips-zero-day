@@ -7,9 +7,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ids import visualize as V
 from ids.dashboard import build as build_dashboard
+from ids.capture import CleanStats, read_pcap
+from ids.pipeline import train_flows
 from ids.config import DATA_DIR, OUTPUT_DIR, REPORT_DIR
 from ids.evaluate import evaluate
-from ids.report import forensic_summary, write_markdown
+from ids.report import forensic_summary, write_markdown, write_periodic
 from scripts.run_ids import run
 
 
@@ -24,8 +26,12 @@ def main():
             summ = forensic_summary(flows, stats, Path(out) / "security.log.jsonl")
             (REPORT_DIR / "forensic_report.json").write_text(json.dumps(summ, indent=2))
             write_markdown(summ, REPORT_DIR / "forensic_report.md")
+            write_periodic(flows, REPORT_DIR / "periodic", Path(out) / "security.log.jsonl")
             V.cluster_plot(flows); V.timeseries(flows); V.heatmap(flows)
             V.score_hist(flows, labels); V.detection_bars(results[model])
+            V.confusion_matrix_plot(results[model]); V.roc_plot(flows, labels)
+            tr, _ = train_flows(read_pcap(str(DATA_DIR / "train_normal.pcap"), CleanStats()))
+            V.decision_boundary(tr, flows, labels)
             flows.to_csv(OUTPUT_DIR / "flows_scored.csv", index=False)
     (REPORT_DIR / "metrics.json").write_text(json.dumps(results, indent=2))
     build_dashboard(results, summ)

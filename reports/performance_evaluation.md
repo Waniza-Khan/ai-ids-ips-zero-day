@@ -12,7 +12,8 @@ so every attack type is unseen at detection time (zero-day setting). Ground trut
 | Recall over attack flows | 97.66% | 99.97% |
 | Macro recall per attack type (true zero-day detection rate) | 76.4% | 99.7% |
 | Precision / F1 | 99.8% / 98.7% | 99.2% / 99.6% |
-| Processing speed | ~1,100 pkt/s | ~1,600 pkt/s |
+| ROC AUC of threat score | 0.9997 | 0.9997 |
+| Processing speed | ~800-1,100 pkt/s | ~1,400-1,600 pkt/s |
 | Avg response time (decision to action) | 0.03 ms | 0.03 ms |
 | Log integrity | verified (5,018 entries) | verified |
 
@@ -41,5 +42,5 @@ so every attack type is unseen at detection time (zero-day setting). Ground trut
 * Score thresholds (40 / 65) were chosen from the benign score distribution
   (benign 99.9th percentile is about 40) but were checked against the test attacks, so the
   numbers above are slightly optimistic.
-* Throughput is limited by Scapy parsing in pure Python (~1-2k pkt/s). Tshark/libpcap-based
+* Throughput is limited by Scapy parsing in pure Python (~1-2k pkt/s, varies per run). Tshark/libpcap-based
   capture or batching would be needed for higher line rates.

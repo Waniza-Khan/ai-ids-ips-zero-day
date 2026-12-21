@@ -16,7 +16,7 @@ from ids.pipeline import StreamingDetector
 
 
 def run(pcap=None, live=None, model="iforest", out=OUTPUT_DIR, enforce=False,
-        fresh=True):
+        fresh=True, duration=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if fresh:
@@ -26,14 +26,14 @@ def run(pcap=None, live=None, model="iforest", out=OUTPUT_DIR, enforce=False,
     logger = SecureLogger(out / "security.log.jsonl")
     ips = IPS(Firewall(out / "firewall_rules.sh", enforce),
               Overrides(out / "overrides.json"), logger, CFG)
-    sd = StreamingDetector(det, ips, logger, CFG)
+    sd = StreamingDetector(det, ips, logger, CFG, packet_log=out / "packets_log.csv")
     st = CleanStats()
     logger.log("start", mode="live" if live else "pcap", model=model)
     t0 = time.perf_counter()
     if live:
         from scapy.all import sniff
         sniff(iface=live, prn=lambda p: (lambda r: r and sd.add(r))(normalise(p, st)),
-              store=False)
+              store=False, timeout=duration)
     else:
         for rec in read_pcap(pcap, st):
             sd.add(rec)
@@ -56,9 +56,10 @@ if __name__ == "__main__":
     ap.add_argument("--pcap", default=str(DATA_DIR / "test_mixed.pcap"))
     ap.add_argument("--live", help="interface name for live capture (root)")
     ap.add_argument("--model", default="iforest", choices=["iforest", "ocsvm"])
+    ap.add_argument("--duration", type=float, help="live capture seconds (default: until Ctrl+C)")
     ap.add_argument("--enforce", action="store_true", help="really run iptables")
     ap.add_argument("--out", default=str(OUTPUT_DIR))
     a = ap.parse_args()
-    fl, s = run(a.pcap, a.live, a.model, a.out, a.enforce)
+    fl, s = run(a.pcap, a.live, a.model, a.out, a.enforce, duration=a.duration)
     print(fl["label"].value_counts().to_string())
     print(json.dumps(s, indent=1)[:600])

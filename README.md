@@ -35,7 +35,7 @@ python -m scripts.evaluate                # metrics + figures + forensic report 
 python scripts/verify_logs.py             # check log integrity
 python scripts/serve_dashboard.py         # SOC dashboard: http://127.0.0.1:8000/dashboard/
 python scripts/override.py allow 198.51.100.10 --analyst waniza --reason "known scanner"
-sudo python scripts/run_ids.py --live eth0   # live capture (root)
+sudo python scripts/run_ids.py --live eth0 --duration 60   # live capture (root); omit --duration to run until Ctrl+C
 pytest                                    # unit tests
 ```
 
@@ -46,10 +46,11 @@ pytest                                    # unit tests
 | Accuracy | 98.8% | 99.6% |
 | False positive rate | 0.17% | 0.70% |
 | Macro recall per attack type | 76.4% | 99.7% |
-| Speed | ~1,100 pkt/s | ~1,600 pkt/s |
+| ROC AUC (threat score) | 0.9997 | 0.9997 |
+| Speed | ~800-1,100 pkt/s | ~1,400-1,600 pkt/s |
 | Response time | 0.03 ms | 0.03 ms |
 
-Isolation Forest misses SSH brute force (9%). See `reports/performance_evaluation.md` for the per-attack breakdown and limitations.
+Isolation Forest misses SSH brute force (9%); One-Class SVM catches 98% but raises ~4x more false alarms. See `reports/performance_evaluation.md` for the per-attack breakdown and limitations.
 
 ## Repository layout
 
@@ -58,13 +59,20 @@ Isolation Forest misses SSH brute force (9%). See `reports/performance_evaluatio
 | `ids/` | core package (capture, features, model, scoring, ips, logger, report, visualize, dashboard) |
 | `scripts/` | train, run, evaluate, override, verify logs, serve dashboard, traffic generator |
 | `data/` | `train_normal.pcap`, `test_mixed.pcap`, `labels.json` (evaluation only) |
-| `reports/` | forensic report, performance evaluation, metrics JSON, figures |
+| `reports/` | forensic report, `periodic/` daily + weekly reports, performance evaluation, metrics JSON, figures (confusion matrix, ROC, decision boundary, clusters, heatmap, time series) |
+| `docs/` | `AI_IDS_IPS_Report.docx` / `.pdf`: full project report for submission |
 | `dashboard/index.html` | dark-navy SOC dashboard |
 | `tests/` | pytest suite |
 
+## Outputs written by a run (`output/`)
+
+`security.log.jsonl` (tamper-evident), `packets_log.csv` (every packet with its flow score / class / action), `flows_scored.csv`, `firewall_rules.sh`, `overrides.json`, `run_stats.json`.
+
+Live capture was tested on the loopback interface (a generated port scan was detected and its source blocked in simulated mode). Real `iptables` enforcement (`--enforce`) needs root and was not tested.
+
 ## Deliverables mapping
 
-Prototype → `ids/`, `scripts/` · Dataset → `data/` · Visualizations → `reports/figures/` · Performance report → `reports/performance_evaluation.md` · Methodology → this README · Forensic report → `reports/forensic_report.md`.
+Prototype → `ids/`, `scripts/` · Dataset → `data/` · Visualizations → `reports/figures/` · Performance report → `reports/performance_evaluation.md` · Methodology → `docs/AI_IDS_IPS_Report.docx` and this README · Forensic report → `reports/forensic_report.md` (+ daily/weekly in `reports/periodic/`).
 
 ## Security recommendations for the enterprise
 

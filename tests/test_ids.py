@@ -91,3 +91,43 @@ def test_firewall_rejects_invalid_ip(tmp_path):
     fw = Firewall(tmp_path / "fw.sh")
     with pytest.raises(ValueError):
         fw.block_ip("1.1.1.1; rm -rf /")
+
+
+def test_flow_id_stable_both_directions():
+    from ids.features import flow_id, flow_key
+    a = _pkt(0, "1.1.1.1", "2.2.2.2", 50000, 443)
+    b = _pkt(1, "2.2.2.2", "1.1.1.1", 443, 50000)
+    assert flow_id(flow_key(a)) == flow_id(flow_key(b))
+
+
+def test_periodic_reports_and_packet_log(tmp_path):
+    import pandas as pd
+    from ids.report import write_periodic
+    day = 1796083200.0
+    rows = []
+    for i, (t, lab) in enumerate([(day + 10, "Normal"), (day + 20, "Zero-Day Threat"),
+                                  (day + 86400 + 5, "Suspicious")]):
+        rows.append(dict(ts=t, src=f"9.9.9.{i}", dst="10.0.0.10", label=lab, threat_score=70.0,
+                         action="DROP_FLOW" if lab != "Normal" else "ALLOW", _pkts=3))
+    files = write_periodic(pd.DataFrame(rows), tmp_path)
+    names = sorted(f.name for f in files)
+    assert names == ["daily_2026-12-01.md", "daily_2026-12-02.md", "weekly_2026-W49.md"]
+    assert "Daily Forensic Report" in (tmp_path / "daily_2026-12-01.md").read_text()
+
+
+def test_pipeline_writes_every_packet(tmp_path):
+    import csv
+    from ids.model import Detector
+    from ids.pipeline import StreamingDetector, train_flows
+    from ids.config import DATA_DIR
+    from ids.capture import CleanStats, read_pcap
+    flows, ps = train_flows(list(read_pcap(str(DATA_DIR / "train_normal.pcap"), CleanStats()))[:3000])
+    det = Detector(); det.port_stats = ps; det.fit(flows)
+    ips, lg = _ips(tmp_path)
+    sd = StreamingDetector(det, ips, lg, packet_log=tmp_path / "pk.csv")
+    recs = list(read_pcap(str(DATA_DIR / "train_normal.pcap"), CleanStats()))[:500]
+    for r in recs:
+        sd.add(r)
+    sd.finish()
+    rows = list(csv.DictReader(open(tmp_path / "pk.csv")))
+    assert len(rows) == 500 and {"threat_score", "label", "action"} <= set(rows[0])
