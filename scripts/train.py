@@ -14,16 +14,17 @@ from ids.pipeline import train_flows
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pcap", default=str(DATA_DIR / "train_normal.pcap"))
-    ap.add_argument("--model", default="iforest", choices=["iforest", "ocsvm"])
+    ap.add_argument("--model", default="all", choices=["all", "iforest", "ocsvm"],
+                    help="default: train both so evaluate.py can compare them")
     a = ap.parse_args()
     st = CleanStats()
     flows, ps = train_flows(read_pcap(a.pcap, st))
-    det = Detector(a.model)
-    det.port_stats = ps
-    det.fit(flows)
-    path = det.save()
     print(f"cleaning: {st.as_dict()}")
-    print(f"trained {a.model} on {len(flows)} normal flows -> {path}")
+    for m in (["iforest", "ocsvm"] if a.model == "all" else [a.model]):
+        det = Detector(m)
+        det.port_stats = ps
+        det.fit(flows)
+        print(f"trained {m} on {len(flows)} normal flows -> {det.save()}")
 
 
 if __name__ == "__main__":
