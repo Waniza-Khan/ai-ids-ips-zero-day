@@ -144,7 +144,7 @@ def roc_plot(flows, labels):
     y = (flows["src"].map(labels).fillna("normal") != "normal").astype(int)
     fpr, tpr, _ = roc_curve(y, flows["threat_score"])
     fig, ax = _fig(5.6, 4.6)
-    ax.plot(fpr, tpr, color=T["cyan"], lw=2.2, label=f"threat score (AUC = {auc(fpr, tpr):.3f})")
+    ax.plot(fpr, tpr, color=T["cyan"], lw=2.2, label=f"threat score (AUC = {auc(fpr, tpr):.4f})")
     ax.plot([0, 1], [0, 1], color=T["muted"], ls="--", lw=1)
     ax.set_xlabel("False positive rate"); ax.set_ylabel("True positive rate")
     _style(ax, "ROC curve"); ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)

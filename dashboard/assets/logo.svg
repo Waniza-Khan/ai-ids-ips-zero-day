@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ZeroShield logo">
+  <defs>
+    <linearGradient id="zs-g" x1="8" y1="4" x2="56" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset="0.55" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="zs-f" x1="32" y1="4" x2="32" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d2a6b"/><stop offset="1" stop-color="#0a1033"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3.5 56.5 12.6V32c0 14.4-10.2 24.4-24.5 29.5C17.7 56.400 7.500 46.400 7.500 32V12.600Z" fill="url(#zs-f)" stroke="url(#zs-g)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M21.500 23.500H42.500L21.500 41.500H42.500" fill="none" stroke="url(#zs-g)" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21.500" cy="23.500" r="2.600" fill="#0a1033" stroke="#22d3ee" stroke-width="1.600"/>
+  <circle cx="42.500" cy="41.500" r="2.600" fill="#0a1033" stroke="#22d3ee" stroke-width="1.600"/>
+  <circle cx="47.500" cy="17.500" r="3.200" fill="#f59e0b"/>
+  <circle cx="47.500" cy="17.500" r="5.600" fill="none" stroke="#f59e0b" stroke-opacity=".35" stroke-width="1.400"/>
+</svg>
