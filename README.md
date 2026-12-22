@@ -29,7 +29,7 @@ PCAP / live ─► capture.py ─► features.py ─► model.py ─► scoring.
 ```bash
 pip install -r requirements.txt
 python scripts/generate_traffic.py        # (optional) regenerate data/*.pcap
-python scripts/train.py                   # train on benign traffic (--model ocsvm for One-Class SVM)
+python scripts/train.py                   # train both models on benign traffic only (--model iforest|ocsvm for one)
 python scripts/run_ids.py                 # replay data/test_mixed.pcap through the IDS/IPS
 python -m scripts.evaluate                # metrics + figures + forensic report + dashboard
 python scripts/verify_logs.py             # check log integrity
