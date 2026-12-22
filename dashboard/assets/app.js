@@ -389,7 +389,7 @@ const DELS = [
   ['Visualizations', 'Anomalies and detection patterns', 'Cluster plot, decision boundary, time series, threat heat map, ROC curve, confusion matrix, score distribution and per-attack detection.', [['Open the analytics gallery', '#analytics', 'scroll'], ['All figures (folder)', '../reports/figures/', 'png']]],
   ['Performance evaluation report', 'Metrics and honest analysis', 'Accuracy, false positive rate, zero-day detection rate, speed, response time and log integrity for both models, with per-attack results and limitations.', [['Project report (PDF), section 6', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['performance_evaluation.md', '../reports/performance_evaluation.md', 'md'], ['metrics.json', '../reports/metrics.json', 'json']]],
   ['Documentation', 'Methodology and algorithms', 'Architecture, features, statistics, Isolation Forest and One-Class SVM, probability model, the weighted threat-scoring formula, IPS rules and the secure log design.', [['Project report (PDF)', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['Project report (Word)', '../docs/AI_IDS_IPS_Report.docx', 'docx'], ['README', '../README.md', 'md']]],
-  ['Security recommendations', 'Improving enterprise posture', 'Eight recommendations: keep models current, human in the loop, protect log evidence, defence in depth, harden authentication, watch DNS and egress, integrate with the SOC, validate continuously.', [['Project report (PDF), section 9', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['Daily / weekly reports', '../reports/periodic/', 'md'], ['Forensic report', '../reports/forensic_report.md', 'md']]],
+  ['Security recommendations', 'Improving enterprise posture', 'Eight recommendations: keep models current, human in the loop, protect log evidence, defence in depth, harden authentication, watch DNS and egress, integrate with the SOC, validate continuously.', [['Project report (PDF), section 10', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['Daily / weekly reports', '../reports/periodic/', 'md'], ['Forensic report', '../reports/forensic_report.md', 'md']]],
 ];
 $('#dTabs').innerHTML = DELS.map((d, i) => `<button class="d-tab${i ? '' : ' on'}" data-i="${i}" role="tab"><span class="n">${i + 1}</span><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('');
 function showDel(i, animate) {
@@ -402,7 +402,7 @@ $('#dTabs').addEventListener('click', e => { const b = e.target.closest('.d-tab'
 showDel(0, false);
 
 /* ---------------- team ---------------- */
-const TEAM = [['Waniza Khan', '24BSSW079', 'WK'], ['Syeda Siddiqa', '24BSSW07', 'SS'], ['Mariam Memon', '24BSSW029', 'MM']];
+const TEAM = [['Waniza Khan', '24BSSW079', 'WK'], ['Syeda Siddiqa', '24BSSW007', 'SS'], ['Mariam Memon', '24BSSW029', 'MM']];
 $('#teamGrid').innerHTML = TEAM.map(t => `<div class="card glass spot member tilt"><div class="avatar">${t[2]}</div><h3>${t[0]}</h3><span class="roll">${t[1]}</span><p>BS(CS) &middot; Information Security<br>Fall 2026</p></div>`).join('');
 bindTilt($$('.member'), 10); bindTilt($$('.stat'), 6);
 
