@@ -26,18 +26,35 @@ PCAP / live ─► capture.py ─► features.py ─► model.py ─► scoring.
 
 ## Quick start
 
-```bash
-pip install -r requirements.txt
-python scripts/generate_traffic.py        # (optional) regenerate data/*.pcap
-python scripts/train.py                   # train both models on benign traffic only (--model iforest|ocsvm for one)
-python scripts/run_ids.py                 # replay data/test_mixed.pcap through the IDS/IPS
-python -m scripts.evaluate                # metrics + figures + forensic report + dashboard
-python scripts/verify_logs.py             # check log integrity
-python scripts/serve_dashboard.py         # SOC dashboard: http://127.0.0.1:8000/dashboard/
-python scripts/override.py allow 198.51.100.10 --analyst waniza --reason "known scanner"
-sudo python scripts/run_ids.py --live eth0 --duration 60   # live capture (root); omit --duration to run until Ctrl+C
-pytest                                    # unit tests
+Copy **only the command lines** (no `#` comments), one by one. Works on Windows (cmd/PowerShell), Linux and macOS.
+
 ```
+pip install -r requirements.txt
+python scripts/train.py
+python scripts/run_ids.py
+python -m scripts.evaluate
+python scripts/verify_logs.py
+python scripts/serve_dashboard.py
+```
+
+| Command | What it does |
+|---|---|
+| `scripts/train.py` | trains both models on benign traffic only (**run this first**; `--model iforest` or `--model ocsvm` for one) |
+| `scripts/run_ids.py` | replays `data/test_mixed.pcap` through the IDS/IPS |
+| `-m scripts.evaluate` | metrics, figures, forensic + daily/weekly reports, dashboard |
+| `scripts/verify_logs.py` | checks the tamper-evident log |
+| `scripts/serve_dashboard.py` | dashboard at http://127.0.0.1:8000/dashboard/ |
+
+Optional:
+
+```
+python scripts/generate_traffic.py
+python scripts/override.py allow 198.51.100.10 --analyst waniza --reason "known scanner"
+python scripts/run_ids.py --live eth0 --duration 60
+python -m pytest
+```
+
+Notes: `scripts/generate_traffic.py` regenerates the PCAPs. Live capture needs root (Linux/macOS) or Npcap (Windows). The Scapy warning "No libpcap provider available" on Windows is harmless for PCAP files.
 
 ## Results (synthetic data, attacks unseen in training)
 
