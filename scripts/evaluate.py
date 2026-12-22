@@ -23,6 +23,7 @@ def main():
         flows, stats = run(str(DATA_DIR / "test_mixed.pcap"), model=model, out=out)
         results[model] = evaluate(flows, labels, stats, Path(out) / "security.log.jsonl")
         if model == "iforest":
+            iflows = flows
             summ = forensic_summary(flows, stats, Path(out) / "security.log.jsonl")
             (REPORT_DIR / "forensic_report.json").write_text(json.dumps(summ, indent=2))
             write_markdown(summ, REPORT_DIR / "forensic_report.md")
@@ -34,7 +35,7 @@ def main():
             V.decision_boundary(tr, flows, labels)
             flows.to_csv(OUTPUT_DIR / "flows_scored.csv", index=False)
     (REPORT_DIR / "metrics.json").write_text(json.dumps(results, indent=2))
-    build_dashboard(results, summ)
+    build_dashboard(results, summ, iflows, labels)
     for m, r in results.items():
         print(m, {k: r[k] for k in ("detection_accuracy", "recall", "false_positive_rate",
               "macro_recall_per_attack_type", "processing_speed_pps", "avg_response_ms")})

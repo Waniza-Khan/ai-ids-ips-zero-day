@@ -4,6 +4,14 @@ AI-powered IDS/IPS that detects zero-day network attacks using ML anomaly detect
 
 *Information Security (Fall 2026) — Complex Computing Problem, BS(CS), CLO3.*
 
+## Dashboard
+
+An animated SOC dashboard (GSAP + Lenis smooth scrolling, parallax, hover effects, interactive **Threat Score Lab**, live threat feed, model comparison, analyst override). Run `python scripts/serve_dashboard.py` and open http://127.0.0.1:8000/dashboard/ . GSAP and Lenis are bundled in `dashboard/assets/vendor/`, so it also works offline.
+
+![Hero](docs/screenshots/dashboard-hero.png)
+![Threat Score Lab](docs/screenshots/dashboard-score-lab.png)
+![Live feed](docs/screenshots/dashboard-live-feed.png)
+
 ## How the AI is integrated
 
 ```
@@ -78,7 +86,7 @@ Isolation Forest misses SSH brute force (9%); One-Class SVM catches 98% but rais
 | `data/` | `train_normal.pcap`, `test_mixed.pcap`, `labels.json` (evaluation only) |
 | `reports/` | forensic report, `periodic/` daily + weekly reports, performance evaluation, metrics JSON, figures (confusion matrix, ROC, decision boundary, clusters, heatmap, time series) |
 | `docs/` | `AI_IDS_IPS_Report.docx` / `.pdf`: full project report for submission |
-| `dashboard/index.html` | dark-navy SOC dashboard |
+| `dashboard/` | animated SOC dashboard (`index.html`, `assets/`: style, app.js, logo.svg, vendored GSAP/Lenis, generated `data.js`) |
 | `tests/` | pytest suite |
 
 ## Outputs written by a run (`output/`)

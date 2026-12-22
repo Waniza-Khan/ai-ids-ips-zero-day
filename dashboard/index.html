@@ -1,111 +1,315 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZeroShield SOC Dashboard</title>
-<style>
-:root{--bg:#0b1026;--panel:#121a3a;--panel2:#18224a;--text:#e8ecff;--muted:#8f9bc7;
---blue:#3b82f6;--cyan:#22d3ee;--orange:#f59e0b;--red:#ef4444;--green:#22c55e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
-font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;line-height:1.5}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center}
-.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:inline-block}
-nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:14px}
-nav a.on{color:var(--orange)}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
-.btn.o{background:var(--orange);color:#1a1200}.btn.g{background:transparent;color:var(--text);padding-left:6px}
-.btn.s{padding:5px 12px;font-size:12px}.btn.r{background:var(--red)}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;padding:36px 0 60px}
-.hero h1{font-size:46px;line-height:1.12;margin:0 0 16px}.hero p{color:var(--muted);max-width:460px}
-.hero .cta{margin-top:24px;display:flex;gap:10px;align-items:center}
-.shield{display:flex;justify-content:center}
-.sec{padding:46px 0;border-top:1px solid var(--panel2)}
-.eyebrow{color:var(--orange);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
-h2{text-align:center;font-size:30px;margin:6px 0 30px}
-.grid{display:grid;gap:18px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
-.card{background:var(--panel);border:1px solid var(--panel2);border-radius:16px;padding:22px}
-.card h3{margin:10px 0 6px;font-size:17px}.card p{color:var(--muted);font-size:14px;margin:0}
-.ic{width:46px;height:46px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:22px}
-.stat b{display:block;font-size:30px}.stat span{color:var(--muted);font-size:13px}
-.stat.red b{color:var(--red)}.stat.or b{color:var(--orange)}.stat.gr b{color:var(--green)}
-img{width:100%;border-radius:12px;border:1px solid var(--panel2);display:block}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--muted);text-align:left;font-weight:500;padding:8px;border-bottom:1px solid var(--panel2)}
-td{padding:9px 8px;border-bottom:1px solid var(--panel2)}
-.pill{padding:2px 10px;border-radius:99px;font-size:12px;background:var(--panel2)}
-.ok{color:var(--green)}.bad{color:var(--red)}
-.bar{height:8px;background:var(--panel2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%}
-footer{color:var(--muted);text-align:center;padding:30px 0;font-size:13px;border-top:1px solid var(--panel2)}
-#toast{position:fixed;right:18px;bottom:18px;background:var(--panel2);padding:12px 16px;border-radius:10px;display:none}
-@media(max-width:820px){.hero,.g3,.g4,.g2{grid-template-columns:1fr}.hero h1{font-size:34px}}
-</style></head><body><div class="wrap">
-<nav><div class="logo"><i></i>ZeroShield</div>
-<div><a class="on" href="#home">Home</a><a href="#pipeline">Pipeline</a><a href="#perf">Performance</a><a href="#threats">Threats</a><a href="#viz">Analytics</a></div>
-<a class="btn o" href="#threats">Analyst Console</a></nav>
+<title>ZeroShield | AI-Powered IDS/IPS for Zero-Day Attacks</title>
+<meta name="description" content="ZeroShield: unsupervised machine-learning intrusion detection and prevention that catches zero-day attacks, scores every flow 0-100 and blocks threats automatically.">
+<meta name="theme-color" content="#070b1f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
 
-<section class="hero" id="home"><div>
-<h1>AI Protection<br>Against <span style="color:var(--blue)">Zero-Day</span><br>Attacks.</h1>
-<p>Unsupervised machine learning learns what normal traffic looks like, scores every flow from 0 to 100, and blocks high-risk intrusions automatically, with no signatures needed.</p>
-<div class="cta"><a class="btn" href="#perf">View Results</a><a class="btn g" href="#threats">Review Threats &rarr;</a></div></div>
-<div class="shield"><svg width="330" height="300" viewBox="0 0 330 300"><defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
-<linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e2a5e"/><stop offset="1" stop-color="#0f1736"/></linearGradient></defs>
-<rect x="30" y="40" width="270" height="190" rx="22" fill="url(#c)" stroke="#2a3a7a"/>
-<circle cx="55" cy="62" r="5" fill="#ef4444"/><circle cx="73" cy="62" r="5" fill="#f59e0b"/><circle cx="91" cy="62" r="5" fill="#22c55e"/>
-<path d="M165 70 L235 96 V150 C235 190 205 212 165 228 C125 212 95 190 95 150 V96 Z" fill="url(#g)"/>
-<path d="M135 150 l22 22 l40 -46" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="285" cy="62" r="9" fill="#f59e0b"/></svg></div></section>
+<!-- reusable logo mark -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="zs-g" x1="8" y1="4" x2="56" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="zs-f" x1="32" y1="4" x2="32" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d2a6b"/><stop offset="1" stop-color="#0a1033"/>
+    </linearGradient>
+    <symbol id="zs-mark" viewBox="0 0 64 64">
+      <path d="M32 3.5 56.5 12.6V32c0 14.4-10.2 24.4-24.5 29.5C17.7 56.4 7.5 46.4 7.5 32V12.6Z" fill="url(#zs-f)" stroke="url(#zs-g)" stroke-width="3" stroke-linejoin="round"/>
+      <path class="zs-z" d="M21.5 23.5H42.5L21.5 41.5H42.5" fill="none" stroke="url(#zs-g)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="21.5" cy="23.5" r="2.6" fill="#0a1033" stroke="#22d3ee" stroke-width="1.6"/>
+      <circle cx="42.5" cy="41.5" r="2.6" fill="#0a1033" stroke="#22d3ee" stroke-width="1.6"/>
+      <circle class="zs-dot" cx="47.5" cy="17.5" r="3.2" fill="#f59e0b"/>
+      <circle class="zs-ping" cx="47.5" cy="17.5" r="5.6" fill="none" stroke="#f59e0b" stroke-opacity=".4" stroke-width="1.4"/>
+    </symbol>
+  </defs>
+</svg>
 
-<section class="sec" id="pipeline"><div class="eyebrow">How it works</div><h2>AI Detection &amp; Prevention Pipeline</h2>
-<div class="grid g3">
-<div class="card"><div class="ic">🧠</div><h3>1. Learn normal</h3><p>Isolation Forest / One-Class SVM is trained only on benign flows. Anything far from normal is an anomaly, so unseen attacks are caught.</p></div>
-<div class="card"><div class="ic">📊</div><h3>2. Score 0-100</h3><p>Weighted model: anomaly magnitude, source/destination context, request rate, and port/payload rarity, calibrated by probability against normal traffic.</p></div>
-<div class="card"><div class="ic">🛡️</div><h3>3. Prevent &amp; log</h3><p>Throttle, drop flow, or block IP automatically. Analysts can override. Every action is written to a tamper-evident hash-chained log.</p></div>
-</div></section>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" data-scroll aria-label="ZeroShield home">
+    <svg class="brand-mark"><use href="#zs-mark"/></svg>
+    <span class="brand-word">Zero<b>Shield</b></span>
+  </a>
+  <nav class="links" id="links" aria-label="Sections">
+    <a href="#pipeline" data-scroll>Pipeline</a>
+    <a href="#lab" data-scroll>Score Lab</a>
+    <a href="#results" data-scroll>Results</a>
+    <a href="#feed" data-scroll>Live Feed</a>
+    <a href="#analytics" data-scroll>Analytics</a>
+    <a href="#deliver" data-scroll>Deliverables</a>
+    <a href="#team" data-scroll>Team</a>
+  </nav>
+  <a class="btn btn-primary magnetic" href="#feed" data-scroll><span>Analyst Console</span></a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+</header>
 
-<section class="sec" id="perf"><div class="eyebrow">Performance</div><h2>Detection results (unseen attacks)</h2>
-<div class="grid g4" id="stats"></div>
-<div class="grid g2" style="margin-top:18px"><div class="card"><h3>Per attack type</h3><div id="per"></div></div>
-<div class="card"><h3>Model comparison</h3><div id="cmp"></div></div></div></section>
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="hero-fade" aria-hidden="true"></div>
+  <div class="blob b1 parallax" data-speed="-0.25" aria-hidden="true"></div>
+  <div class="blob b2 parallax" data-speed="0.2" aria-hidden="true"></div>
 
-<section class="sec" id="threats"><div class="eyebrow">Forensics</div><h2>Top malicious IPs &amp; analyst override</h2>
-<div class="grid g2"><div class="card"><h3>Top malicious IPs</h3><table id="ips"></table></div>
-<div class="card"><h3>Peak attack hours</h3><table id="hours"></table>
-<h3 style="margin-top:22px">Log integrity</h3><p id="integ"></p>
-<h3 style="margin-top:22px">Manual override</h3>
-<p>Enter an IP and choose a decision (needs <code>python scripts/serve_dashboard.py</code>).</p>
-<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="oip" placeholder="IP address" style="background:var(--panel2);border:1px solid #2a3a7a;color:var(--text);padding:9px;border-radius:8px">
-<button class="btn s" onclick="ov('allow')">Allow</button><button class="btn s r" onclick="ov('block')">Block</button><button class="btn s" style="background:var(--panel2)" onclick="ov('clear')">Clear</button></div></div></div></section>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="pill reveal-hero"><span class="live-dot"></span> Unsupervised AI &middot; No signatures needed</div>
+      <h1 id="h1" aria-label="Stop zero-day attacks before they have a name.">
+        <span class="line">Stop <em>zero-day</em></span>
+        <span class="line">attacks before</span>
+        <span class="line">they have a <u>name.</u></span>
+      </h1>
+      <p class="lead reveal-hero">ZeroShield learns what normal traffic looks like, scores every network flow from <b>0 to 100</b>, and blocks high-risk intrusions in milliseconds. It was tested on six attack types it had never seen.</p>
+      <div class="cta reveal-hero">
+        <a class="btn btn-primary btn-lg magnetic" href="#results" data-scroll><span>Explore the results</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg magnetic" href="#lab" data-scroll><span>Try the Score Lab</span></a>
+      </div>
+      <div class="hero-stats reveal-hero" id="heroStats"></div>
+    </div>
 
-<section class="sec" id="viz"><div class="eyebrow">Analytics</div><h2>Anomaly visualizations</h2>
-<div class="grid g2"><img src="../reports/figures/anomaly_clusters.png" alt="clusters"><img src="../reports/figures/threat_heatmap.png" alt="heatmap">
-<img src="../reports/figures/timeseries.png" alt="timeseries"><img src="../reports/figures/score_distribution.png" alt="scores">
-<img src="../reports/figures/decision_boundary.png" alt="decision boundary"><img src="../reports/figures/roc_curve.png" alt="roc">
-<img src="../reports/figures/confusion_matrix.png" alt="confusion matrix"><img src="../reports/figures/detection_per_attack.png" alt="per attack"></div>
-<p style="text-align:center;margin-top:22px"><a class="btn" href="../reports/forensic_report.md">Forensic report</a>
-<a class="btn" style="background:var(--panel2)" href="../reports/periodic/">Daily / weekly reports</a></p></section>
-<footer>ZeroShield AI IDS/IPS &middot; Information Security, Fall 2026 &middot; Complex Computing Problem</footer></div>
-<div id="toast"></div>
-<script>
-const D={"metrics": {"iforest": {"confusion": {"TP": 3540, "FP": 7, "TN": 4145, "FN": 85}, "detection_accuracy": 0.9882, "precision": 0.998, "recall": 0.9766, "f1": 0.9872, "false_positive_rate": 0.0017, "true_zero_day_detection_rate": 0.9766, "macro_recall_per_attack_type": 0.7644, "attacker_ips_detected": "1561/1561", "roc_auc": 0.9997, "per_attack": {"c2_beacon": {"flows": 11, "flow_detection_rate": 0.9091, "ips_mitigated_rate": 0.9091, "mean_score": 42.5}, "data_exfiltration": {"flows": 4, "flow_detection_rate": 0.75, "ips_mitigated_rate": 0.75, "mean_score": 43.8}, "dns_tunneling": {"flows": 150, "flow_detection_rate": 0.8333, "ips_mitigated_rate": 0.8333, "mean_score": 42.9}, "port_scan": {"flows": 400, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 73.6}, "ssh_bruteforce": {"flows": 64, "flow_detection_rate": 0.0938, "ips_mitigated_rate": 0.0938, "mean_score": 31.5}, "syn_flood": {"flows": 2996, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 66.3}}, "processing_speed_pps": 827.1, "avg_response_ms": 0.029, "mitigated_packets_after_block": 1067, "log_integrity": {"ok": true, "entries": 5018}, "model": "iforest"}, "ocsvm": {"confusion": {"TP": 3624, "FP": 29, "TN": 4123, "FN": 1}, "detection_accuracy": 0.9961, "precision": 0.9921, "recall": 0.9997, "f1": 0.9959, "false_positive_rate": 0.007, "true_zero_day_detection_rate": 0.9997, "macro_recall_per_attack_type": 0.9974, "attacker_ips_detected": "1561/1561", "roc_auc": 0.9997, "per_attack": {"c2_beacon": {"flows": 11, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 75.0}, "data_exfiltration": {"flows": 4, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 75.0}, "dns_tunneling": {"flows": 150, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 75.9}, "port_scan": {"flows": 400, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 90.0}, "ssh_bruteforce": {"flows": 64, "flow_detection_rate": 0.9844, "ips_mitigated_rate": 0.9844, "mean_score": 72.5}, "syn_flood": {"flows": 2996, "flow_detection_rate": 1.0, "ips_mitigated_rate": 1.0, "mean_score": 80.0}}, "processing_speed_pps": 1525.9, "avg_response_ms": 0.028, "mitigated_packets_after_block": 1571, "log_integrity": {"ok": true, "entries": 5124}, "model": "ocsvm"}}, "summary": {"total_packets_analyzed": 35299, "packets_received": 35335, "packets_dropped_corrupt_or_non_ip": 36, "total_flows": 7777, "total_threats_detected": 3547, "zero_day_anomalies": 1978, "suspicious_flows": 1569, "unique_malicious_ips": 1568, "top_malicious_ips": [{"ip": "198.51.100.10", "flagged_flows": 400, "max_score": 77.61, "zero_day_flows": 400, "packets": 784}, {"ip": "10.0.1.202", "flagged_flows": 125, "max_score": 55.39, "zero_day_flows": 0, "packets": 249}, {"ip": "10.0.1.203", "flagged_flows": 10, "max_score": 43.41, "zero_day_flows": 0, "packets": 74}, {"ip": "203.0.117.77", "flagged_flows": 8, "max_score": 69.81, "zero_day_flows": 8, "packets": 8}, {"ip": "203.0.118.146", "flagged_flows": 8, "max_score": 69.81, "zero_day_flows": 8, "packets": 8}, {"ip": "203.0.115.174", "flagged_flows": 7, "max_score": 69.81, "zero_day_flows": 7, "packets": 7}, {"ip": "203.0.113.110", "flagged_flows": 6, "max_score": 69.81, "zero_day_flows": 6, "packets": 6}, {"ip": "203.0.113.20", "flagged_flows": 6, "max_score": 69.81, "zero_day_flows": 6, "packets": 6}, {"ip": "203.0.113.8", "flagged_flows": 6, "max_score": 69.81, "zero_day_flows": 6, "packets": 6}, {"ip": "203.0.114.109", "flagged_flows": 6, "max_score": 69.81, "zero_day_flows": 6, "packets": 6}], "peak_attack_hours": [{"hour": "2026-12-01 03:00 UTC", "flagged_flows": 2999}, {"hour": "2026-12-01 01:00 UTC", "flagged_flows": 401}, {"hour": "2026-12-01 04:00 UTC", "flagged_flows": 136}, {"hour": "2026-12-01 02:00 UTC", "flagged_flows": 7}, {"hour": "2026-12-01 00:00 UTC", "flagged_flows": 2}], "actions": {"ALLOW": 4230, "DROP_FLOW": 1523, "THROTTLE": 1437, "ALREADY_BLOCKED": 540, "BLOCK_IP": 47}, "blocked_ips": 47, "log_integrity": {"ok": true, "entries": 5018, "message": "log intact"}}};const M=D.metrics.iforest,S=D.summary;
-const pct=x=>(x*100).toFixed(1)+'%';
-const st=[["Detection accuracy",pct(M.detection_accuracy),"gr"],["False positive rate",pct(M.false_positive_rate),"or"],
-["Threats detected",S.total_threats_detected.toLocaleString(),"red"],["Zero-day anomalies",S.zero_day_anomalies.toLocaleString(),"red"],
-["Packets analyzed",S.total_packets_analyzed.toLocaleString(),""],["Speed",M.processing_speed_pps.toFixed(0)+" pkt/s",""],
-["Avg response",M.avg_response_ms+" ms",""],["ROC AUC",M.roc_auc.toFixed(3),"gr"]];
-document.getElementById('stats').innerHTML=st.map(s=>`<div class="card stat ${s[2]}"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
-document.getElementById('per').innerHTML=Object.entries(M.per_attack).map(([k,v])=>{const r=v.flow_detection_rate*100,c=r>=80?'var(--green)':r>=50?'var(--orange)':'var(--red)';
-return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${k}</span><span>${r.toFixed(0)}%</span></div><div class="bar"><i style="width:${r}%;background:${c}"></i></div></div>`}).join('');
-document.getElementById('cmp').innerHTML='<table><tr><th>Metric</th><th>Isolation Forest</th><th>One-Class SVM</th></tr>'+
-[["Accuracy","detection_accuracy"],["FPR","false_positive_rate"],["Flow recall","recall"],["Macro recall / attack type","macro_recall_per_attack_type"]].map(([n,k])=>`<tr><td>${n}</td><td>${pct(D.metrics.iforest[k])}</td><td>${pct(D.metrics.ocsvm[k])}</td></tr>`).join('')+
-`<tr><td>Speed (pkt/s)</td><td>${D.metrics.iforest.processing_speed_pps}</td><td>${D.metrics.ocsvm.processing_speed_pps}</td></tr></table>`;
-document.getElementById('ips').innerHTML='<tr><th>IP</th><th>Flows</th><th>Max score</th><th></th></tr>'+S.top_malicious_ips.map(r=>
-`<tr><td>${r.ip}</td><td>${r.flagged_flows}</td><td><span class="pill">${r.max_score.toFixed(1)}</span></td><td><button class="btn s" onclick="fill('${r.ip}')">Select</button></td></tr>`).join('');
-document.getElementById('hours').innerHTML='<tr><th>Hour</th><th>Flagged flows</th></tr>'+S.peak_attack_hours.map(r=>`<tr><td>${r.hour}</td><td>${r.flagged_flows}</td></tr>`).join('');
-document.getElementById('integ').innerHTML=S.log_integrity.ok?`<span class="ok">&#10003; VERIFIED</span> &mdash; ${S.log_integrity.entries.toLocaleString()} entries, hash chain intact`:`<span class="bad">&#10007; TAMPERED</span> ${S.log_integrity.message}`;
-function fill(ip){document.getElementById('oip').value=ip}
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
-async function ov(decision){const ip=document.getElementById('oip').value.trim();if(!ip)return toast('Enter an IP');
-try{const r=await fetch('/api/override',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,decision,analyst:'dashboard',reason:'manual override'})});
-const j=await r.json();toast(j.ok?`Override recorded: ${decision} ${ip}`:'Error: '+j.error)}catch(e){toast('Start scripts/serve_dashboard.py to use overrides')}}
-</script></body></html>
+    <div class="hero-visual" id="heroVisual">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="shield-stage" data-depth="14">
+        <svg class="shield-big" viewBox="0 0 64 64" aria-label="ZeroShield emblem">
+          <defs><clipPath id="sclip"><path d="M32 3.5 56.5 12.6V32c0 14.4-10.2 24.4-24.5 29.5C17.7 56.4 7.5 46.4 7.5 32V12.6Z"/></clipPath></defs>
+          <use href="#zs-mark"/>
+          <g clip-path="url(#sclip)"><rect class="scan" x="0" y="0" width="64" height="9" fill="url(#scanG)"/></g>
+          <defs><linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset="1" stop-color="#22d3ee" stop-opacity=".55"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="chip c1" data-depth="38"><small>Threat score</small><b id="chipScore">97.4</b><span class="tag tag-red">Zero-Day</span></div>
+      <div class="chip c2" data-depth="56"><small>IPS action</small><b class="mono" id="chipAct">BLOCK_IP</b><span class="mono dim" id="chipIp">198.51.100.10</span></div>
+      <div class="chip c3" data-depth="30"><small>p(abnormal)</small><b class="mono">0.999</b><div class="bar"><i style="width:99.9%"></i></div></div>
+      <div class="chip c4" data-depth="64"><small>Response time</small><b class="mono" id="chipMs">0.03 ms</b><span class="dim">detection &rarr; action</span></div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#marquee" data-scroll aria-label="Scroll down"><i></i></a>
+</section>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee" id="marquee" aria-hidden="true">
+  <div class="track"></div>
+</div>
+
+<!-- ================= PIPELINE ================= -->
+<section class="sec" id="pipeline">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2 class="split">From raw packets to an automatic response</h2>
+      <p class="sub reveal">Seven stages, one streaming pipeline. Each stage is its own module, so any part can be swapped out.</p>
+    </header>
+    <div class="timeline" id="timeline">
+      <div class="t-rail"><i class="t-fill"></i></div>
+      <div id="steps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCORE LAB ================= -->
+<section class="sec sec-alt" id="lab">
+  <div class="blob b3 parallax" data-speed="-0.15" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">Interactive</span>
+      <h2 class="split">The Threat Score Lab</h2>
+      <p class="sub reveal">Drag the four evidence sliders and watch the weighted score, the class and the IPS action change. Presets use the <b>real averages</b> from the test run.</p>
+    </header>
+    <div class="lab reveal">
+      <div class="card glass lab-out spot">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 220 130" aria-hidden="true">
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".4" stop-color="#f59e0b"/><stop offset=".7" stop-color="#ef4444"/></linearGradient></defs>
+            <path d="M20 110 A90 90 0 0 1 200 110" class="g-bg"/>
+            <path d="M20 110 A90 90 0 0 1 200 110" class="g-fg" id="gFill" pathLength="100"/>
+            <g id="gTicks"></g>
+          </svg>
+          <div class="g-num"><b id="gNum">0</b><small>/ 100</small></div>
+        </div>
+        <div class="badges">
+          <span class="class-badge" id="labClass">Normal</span>
+          <span class="act-badge mono" id="labAct">ALLOW</span>
+        </div>
+        <div class="stack" id="labStack" aria-label="Score contributions"></div>
+        <div class="stack-legend" id="labLegend"></div>
+        <p class="formula mono">Score = 100 &times; (0.65&middot;A + 0.15&middot;C + 0.10&middot;R + 0.10&middot;P)</p>
+      </div>
+      <div class="card glass lab-in spot">
+        <div class="chips" id="presets"></div>
+        <div id="sliders"></div>
+        <p class="hint">A anomaly magnitude &middot; C source/destination context &middot; R request rate &middot; P port / payload rarity</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="sec" id="results">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">Performance</span>
+      <h2 class="split">Tested on attacks it had never seen</h2>
+      <p class="sub reveal">Trained on normal traffic only. Every attack below was unseen at detection time, which is the zero-day condition.</p>
+    </header>
+    <div class="toolbar reveal">
+      <div class="seg" id="modelSeg" role="tablist" aria-label="Model">
+        <i class="seg-pill"></i>
+        <button role="tab" class="on" data-m="iforest">Isolation Forest</button>
+        <button role="tab" data-m="ocsvm">One-Class SVM</button>
+      </div>
+      <span class="dim small">Switch the model to compare the trade-off</span>
+    </div>
+    <div class="stats" id="stats"></div>
+
+    <div class="grid2">
+      <div class="card glass spot reveal">
+        <h3>Detection rate per attack type</h3>
+        <div id="per"></div>
+      </div>
+      <div class="card glass spot reveal">
+        <h3>Confusion matrix <span class="dim small">(flow level)</span></h3>
+        <div class="cm" id="cm"></div>
+        <p class="hint" id="cmNote"></p>
+      </div>
+    </div>
+
+    <div class="card glass spot reveal chart-card">
+      <div class="chart-head">
+        <h3>Traffic and threats over time</h3>
+        <div class="legend"><span><i style="background:#3b82f6"></i>flows</span><span><i style="background:#ef4444"></i>flagged</span><span><i style="background:#f59e0b"></i>max score</span></div>
+      </div>
+      <canvas id="chart" height="280"></canvas>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEED / THREATS ================= -->
+<section class="sec sec-alt" id="feed">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">Analyst console</span>
+      <h2 class="split">Live threat feed &amp; manual override</h2>
+      <p class="sub reveal">A replay of real events from the test run. The analyst can override any automatic decision, and every override is logged.</p>
+    </header>
+    <div class="grid2 feed-grid">
+      <div class="card term reveal">
+        <div class="term-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="mono dim">security.log &mdash; live replay</span>
+          <div class="chips mini" id="feedFilter"><button class="on" data-f="all">All</button><button data-f="Zero-Day Threat">Zero-Day</button><button data-f="Suspicious">Suspicious</button></div>
+        </div>
+        <div class="term-body mono" id="term" aria-live="off"></div>
+      </div>
+      <div class="stack-col">
+        <div class="card glass spot reveal">
+          <h3>Top malicious IPs</h3>
+          <div class="table-wrap"><table id="ips"></table></div>
+          <div class="override">
+            <input id="oip" placeholder="IP address" aria-label="IP address" autocomplete="off">
+            <button class="btn btn-sm btn-ok magnetic" onclick="ov('allow')"><span>Allow</span></button>
+            <button class="btn btn-sm btn-bad magnetic" onclick="ov('block')"><span>Block</span></button>
+            <button class="btn btn-sm btn-ghost magnetic" onclick="ov('clear')"><span>Clear</span></button>
+          </div>
+          <p class="hint">Overrides need <code>python scripts/serve_dashboard.py</code> and are written to the tamper-evident log.</p>
+        </div>
+        <div class="card glass spot reveal">
+          <div class="chart-head"><h3>Log integrity</h3><span class="verified" id="integ"></span></div>
+          <div class="chain" id="chain" aria-hidden="true"></div>
+          <button class="btn btn-sm btn-ghost magnetic" id="replayChain"><span>Replay hash chain</span></button>
+          <p class="hint">Illustration of the HMAC hash chain. Real check: <code>python scripts/verify_logs.py</code></p>
+        </div>
+        <div class="card glass spot reveal">
+          <h3>Peak attack hours <span class="dim small">(UTC)</span></h3>
+          <div id="hours"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYTICS ================= -->
+<section class="sec" id="analytics">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">Visual analytics</span>
+      <h2 class="split">See the anomalies</h2>
+      <p class="sub reveal">Click any figure to enlarge it.</p>
+    </header>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ================= DELIVERABLES ================= -->
+<section class="sec sec-alt" id="deliver">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">Everything the brief asked for</span>
+      <h2 class="split">Deliverables</h2>
+      <p class="sub reveal">Each deliverable of the Complex Computing Problem, with where to find it.</p>
+    </header>
+    <div class="deliver reveal">
+      <div class="d-tabs" id="dTabs" role="tablist"></div>
+      <div class="d-panel card glass spot" id="dPanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="sec" id="team">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="eyebrow">The team</span>
+      <h2 class="split">Built by three students</h2>
+      <p class="sub reveal">BS(CS) &middot; Information Security &middot; Fall 2026 &middot; Faculty: Shumail Zahra</p>
+    </header>
+    <div class="team" id="teamGrid"></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="foot-bg" aria-hidden="true">ZEROSHIELD</div>
+  <div class="wrap">
+    <div class="foot-cta reveal">
+      <h2>Ready to see it detect<br>the unknown?</h2>
+      <a class="btn btn-primary btn-lg magnetic" href="https://github.com/Waniza-Khan/ai-ids-ips-zero-day" target="_blank" rel="noopener"><span>View on GitHub</span><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" data-scroll><svg class="brand-mark"><use href="#zs-mark"/></svg><span class="brand-word">Zero<b>Shield</b></span></a>
+        <p>AI-powered intrusion detection and prevention for zero-day attacks. Unsupervised, explainable, and fast.</p>
+      </div>
+      <div><h4>Explore</h4><a href="#pipeline" data-scroll>Pipeline</a><a href="#lab" data-scroll>Score Lab</a><a href="#results" data-scroll>Results</a><a href="#feed" data-scroll>Live Feed</a></div>
+      <div><h4>Project</h4><a href="#analytics" data-scroll>Analytics</a><a href="#deliver" data-scroll>Deliverables</a><a href="#team" data-scroll>Team</a><a href="../docs/AI_IDS_IPS_Report.pdf" target="_blank" rel="noopener">Project report (PDF)</a></div>
+      <div><h4>Course</h4><span>Information Security</span><span>Fall 2026 &middot; BS(CS)</span><span>Complex Computing Problem</span><span>CLO3 &middot; GA4</span></div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 ZeroShield &middot; Made with <i class="heart" aria-label="love">&#10084;</i> by <b>Waniza</b>, <b>Siddiqa</b> &amp; <b>Mariam</b></span>
+      <button class="to-top magnetic" id="toTop" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true"><button class="lb-x" aria-label="Close">&times;</button><img alt=""><p></p></div>
+<div id="toast" role="status"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

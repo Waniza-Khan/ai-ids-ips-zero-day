@@ -53,8 +53,8 @@
         "mean_score": 66.3
       }
     },
-    "processing_speed_pps": 827.1,
-    "avg_response_ms": 0.029,
+    "processing_speed_pps": 1162.4,
+    "avg_response_ms": 0.024,
     "mitigated_packets_after_block": 1067,
     "log_integrity": {
       "ok": true,
@@ -116,8 +116,8 @@
         "mean_score": 80.0
       }
     },
-    "processing_speed_pps": 1525.9,
-    "avg_response_ms": 0.028,
+    "processing_speed_pps": 1674.2,
+    "avg_response_ms": 0.026,
     "mitigated_packets_after_block": 1571,
     "log_integrity": {
       "ok": true,
