@@ -50,6 +50,9 @@ class Firewall:
         self._apply(args + ["-j", "DROP"])
 
     def throttle(self, ip, pps):
+        # packets above the rate fall through to a DROP rule; the limited
+        # ACCEPT is inserted last so it is evaluated first
+        self._apply(["-I", "INPUT", "-s", _valid(ip), "-j", "DROP"])
         self._apply(["-I", "INPUT", "-s", _valid(ip), "-m", "limit",
                      "--limit", f"{int(pps)}/second", "-j", "ACCEPT"])
 

@@ -93,7 +93,7 @@ Isolation Forest misses SSH brute force (9%); One-Class SVM catches 98% but rais
 
 `security.log.jsonl` (tamper-evident), `packets_log.csv` (every packet with its flow score / class / action), `flows_scored.csv`, `firewall_rules.sh`, `overrides.json`, `run_stats.json`.
 
-Live capture was tested on the loopback interface (a generated port scan was detected and its source blocked in simulated mode). Real `iptables` enforcement (`--enforce`) needs root and was not tested.
+Live capture was tested on the loopback interface (a generated port scan was detected and its source blocked in simulated mode). Real `iptables` enforcement (`--enforce`, needs root) was tested on Linux: block, throttle and drop-flow rules were inserted into the INPUT chain and removed again.
 
 ## Deliverables mapping
 
