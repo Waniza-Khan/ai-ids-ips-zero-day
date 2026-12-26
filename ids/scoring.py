@@ -1,7 +1,8 @@
 """Weighted threat-scoring model (0-100) and 3-class decision.
 
 score = 100 * ( w_a*A + w_c*C + w_r*R + w_p*P )
-  A  anomaly magnitude  : sigmoid of ML score relative to normal q50..q99
+  A  anomaly magnitude  : max( sigmoid of ML score relative to normal q50..q99,
+                               context C )  -- flow-shape OR host-behaviour anomaly
   C  context            : fan-out / fan-in of the source/destination
   R  request rate       : z-score of flow rate vs normal
   P  rarity             : rare destination port / unusual payload entropy
@@ -43,7 +44,11 @@ def score_flows(det, df: pd.DataFrame, cfg: Config = CFG) -> pd.DataFrame:
     R = _g(_z(det, "rate", out["rate"]))
     P = np.maximum(_g(_z(det, "port_rarity", out["port_rarity"], log=False)),
                    _g(_z(det, "payload_entropy", out["payload_entropy"], log=False)))
-    s = 100.0 * (cfg.w_anomaly * A + cfg.w_context * C
+    # An attack can be odd in the shape of one flow (A) or in how a host
+    # behaves across many flows (C), e.g. repeated login attempts. Use the
+    # stronger of the two as the anomaly magnitude.
+    A_eff = np.maximum(A, C)
+    s = 100.0 * (cfg.w_anomaly * A_eff + cfg.w_context * C
                  + cfg.w_rate * R + cfg.w_rarity * P)
     out["anomaly"] = a
     out["p_abnormal"] = det.p_abnormal(a)

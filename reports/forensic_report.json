@@ -3,24 +3,31 @@
   "packets_received": 35335,
   "packets_dropped_corrupt_or_non_ip": 36,
   "total_flows": 7777,
-  "total_threats_detected": 3547,
-  "zero_day_anomalies": 1978,
-  "suspicious_flows": 1569,
-  "unique_malicious_ips": 1568,
+  "total_threats_detected": 3611,
+  "zero_day_anomalies": 3398,
+  "suspicious_flows": 213,
+  "unique_malicious_ips": 1569,
   "top_malicious_ips": [
     {
       "ip": "198.51.100.10",
       "flagged_flows": 400,
-      "max_score": 77.61,
+      "max_score": 90.0,
       "zero_day_flows": 400,
       "packets": 784
     },
     {
       "ip": "10.0.1.202",
-      "flagged_flows": 125,
-      "max_score": 55.39,
+      "flagged_flows": 139,
+      "max_score": 63.44,
       "zero_day_flows": 0,
-      "packets": 249
+      "packets": 277
+    },
+    {
+      "ip": "198.51.100.20",
+      "flagged_flows": 54,
+      "max_score": 62.66,
+      "zero_day_flows": 0,
+      "packets": 402
     },
     {
       "ip": "10.0.1.203",
@@ -32,49 +39,42 @@
     {
       "ip": "203.0.117.77",
       "flagged_flows": 8,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 8,
       "packets": 8
     },
     {
       "ip": "203.0.118.146",
       "flagged_flows": 8,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 8,
       "packets": 8
     },
     {
       "ip": "203.0.115.174",
       "flagged_flows": 7,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 7,
       "packets": 7
     },
     {
       "ip": "203.0.113.110",
       "flagged_flows": 6,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 6,
       "packets": 6
     },
     {
       "ip": "203.0.113.20",
       "flagged_flows": 6,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 6,
       "packets": 6
     },
     {
       "ip": "203.0.113.8",
       "flagged_flows": 6,
-      "max_score": 69.81,
-      "zero_day_flows": 6,
-      "packets": 6
-    },
-    {
-      "ip": "203.0.114.109",
-      "flagged_flows": 6,
-      "max_score": 69.81,
+      "max_score": 80.0,
       "zero_day_flows": 6,
       "packets": 6
     }
@@ -82,19 +82,19 @@
   "peak_attack_hours": [
     {
       "hour": "2026-12-01 03:00 UTC",
-      "flagged_flows": 2999
+      "flagged_flows": 3000
     },
     {
       "hour": "2026-12-01 01:00 UTC",
-      "flagged_flows": 401
+      "flagged_flows": 402
     },
     {
       "hour": "2026-12-01 04:00 UTC",
-      "flagged_flows": 136
+      "flagged_flows": 150
     },
     {
       "hour": "2026-12-01 02:00 UTC",
-      "flagged_flows": 7
+      "flagged_flows": 55
     },
     {
       "hour": "2026-12-01 00:00 UTC",
@@ -102,16 +102,16 @@
     }
   ],
   "actions": {
-    "ALLOW": 4230,
-    "DROP_FLOW": 1523,
-    "THROTTLE": 1437,
-    "ALREADY_BLOCKED": 540,
-    "BLOCK_IP": 47
+    "ALLOW": 4166,
+    "DROP_FLOW": 2936,
+    "ALREADY_BLOCKED": 606,
+    "BLOCK_IP": 47,
+    "THROTTLE": 22
   },
   "blocked_ips": 47,
   "log_integrity": {
     "ok": true,
-    "entries": 5018,
+    "entries": 5082,
     "message": "log intact"
   }
 }

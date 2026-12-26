@@ -32,6 +32,10 @@ PCAP / live ─► capture.py ─► features.py ─► model.py ─► scoring.
 7. **Analyst override** (`scripts/override.py` or the dashboard): force allow / block an IP. Overrides are applied immediately and logged.
 8. **Tamper-resistant logs** (`ids/logger.py`): JSONL where each entry is `HMAC-SHA256(key, previous_hash + entry)`. Editing, deleting or reordering any line breaks verification (`scripts/verify_logs.py`). Set the key with `IDS_LOG_KEY`.
 
+## One-click demo (no internet needed)
+
+Windows: double-click `demo.bat`. Linux/macOS: `./demo.sh`. It trains, replays the test traffic, evaluates, verifies the logs and opens the dashboard at http://127.0.0.1:8000/dashboard/. Run `pip install -r requirements.txt` once before.
+
 ## Quick start
 
 Copy **only the command lines** (no `#` comments), one by one. Works on Windows (cmd/PowerShell), Linux and macOS.
@@ -68,14 +72,14 @@ Notes: `scripts/generate_traffic.py` regenerates the PCAPs. Live capture needs r
 
 | | Isolation Forest | One-Class SVM |
 |---|---|---|
-| Accuracy | 98.8% | 99.6% |
-| False positive rate | 0.17% | 0.70% |
-| Macro recall per attack type | 76.4% | 99.7% |
+| Accuracy | 99.6% | 99.6% |
+| False positive rate | 0.22% | 0.70% |
+| Macro recall per attack type | 90.5% | 99.7% |
 | ROC AUC (threat score) | 0.9997 | 0.9997 |
 | Speed | ~800-1,100 pkt/s | ~1,400-1,600 pkt/s |
 | Response time | 0.03 ms | 0.03 ms |
 
-Isolation Forest misses SSH brute force (9%); One-Class SVM catches 98% but raises ~4x more false alarms. See `reports/performance_evaluation.md` for the per-attack breakdown and limitations.
+SSH brute force is detected 84% by Isolation Forest and 98% by One-Class SVM (which raises ~3x more false alarms). The window is 10 s by default; set `IDS_WINDOW_SEC=2` (and retrain) for faster detection, see the window table in `reports/performance_evaluation.md`. See `reports/performance_evaluation.md` for the per-attack breakdown and limitations.
 
 ## Repository layout
 

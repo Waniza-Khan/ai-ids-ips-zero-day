@@ -1,18 +1,18 @@
 {
   "iforest": {
     "confusion": {
-      "TP": 3540,
-      "FP": 7,
-      "TN": 4145,
-      "FN": 85
+      "TP": 3602,
+      "FP": 9,
+      "TN": 4143,
+      "FN": 23
     },
-    "detection_accuracy": 0.9882,
-    "precision": 0.998,
-    "recall": 0.9766,
-    "f1": 0.9872,
-    "false_positive_rate": 0.0017,
-    "true_zero_day_detection_rate": 0.9766,
-    "macro_recall_per_attack_type": 0.7644,
+    "detection_accuracy": 0.9959,
+    "precision": 0.9975,
+    "recall": 0.9937,
+    "f1": 0.9956,
+    "false_positive_rate": 0.0022,
+    "true_zero_day_detection_rate": 0.9937,
+    "macro_recall_per_attack_type": 0.9049,
     "attacker_ips_detected": "1561/1561",
     "roc_auc": 0.9997,
     "per_attack": {
@@ -30,35 +30,35 @@
       },
       "dns_tunneling": {
         "flows": 150,
-        "flow_detection_rate": 0.8333,
-        "ips_mitigated_rate": 0.8333,
-        "mean_score": 42.9
+        "flow_detection_rate": 0.9267,
+        "ips_mitigated_rate": 0.9267,
+        "mean_score": 58.6
       },
       "port_scan": {
         "flows": 400,
         "flow_detection_rate": 1.0,
         "ips_mitigated_rate": 1.0,
-        "mean_score": 73.6
+        "mean_score": 90.0
       },
       "ssh_bruteforce": {
         "flows": 64,
-        "flow_detection_rate": 0.0938,
-        "ips_mitigated_rate": 0.0938,
-        "mean_score": 31.5
+        "flow_detection_rate": 0.8438,
+        "ips_mitigated_rate": 0.8438,
+        "mean_score": 46.4
       },
       "syn_flood": {
         "flows": 2996,
         "flow_detection_rate": 1.0,
         "ips_mitigated_rate": 1.0,
-        "mean_score": 66.3
+        "mean_score": 80.0
       }
     },
-    "processing_speed_pps": 1162.4,
-    "avg_response_ms": 0.024,
-    "mitigated_packets_after_block": 1067,
+    "processing_speed_pps": 1047.4,
+    "avg_response_ms": 0.029,
+    "mitigated_packets_after_block": 1470,
     "log_integrity": {
       "ok": true,
-      "entries": 5018
+      "entries": 5082
     },
     "model": "iforest"
   },
@@ -116,8 +116,8 @@
         "mean_score": 80.0
       }
     },
-    "processing_speed_pps": 1674.2,
-    "avg_response_ms": 0.026,
+    "processing_speed_pps": 1482.1,
+    "avg_response_ms": 0.03,
     "mitigated_packets_after_block": 1571,
     "log_integrity": {
       "ok": true,
