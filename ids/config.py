@@ -1,5 +1,6 @@
 """Central configuration: thresholds, weights, theme colours."""
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +29,7 @@ CLASSES = ("Normal", "Suspicious", "Zero-Day Threat")
 
 @dataclass
 class Config:
-    window_sec: float = 10.0            # aggregation window (near real-time)
+    window_sec: float = float(os.environ.get("IDS_WINDOW_SEC", 10.0))  # aggregation window (near real-time)
     # classification thresholds on the 0-100 threat score
     suspicious_threshold: float = 40.0
     zero_day_threshold: float = 65.0
