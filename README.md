@@ -2,7 +2,7 @@
 
 AI-powered IDS/IPS that detects zero-day network attacks using ML anomaly detection, threat scoring, and automated blocking.
 
-*Information Security (Fall 2026) — Complex Computing Problem, BS(CS), CLO3.*
+*Information Security (Fall 2026) — Complex Computing Problem, CLO3.*
 
 ## Dashboard
 
