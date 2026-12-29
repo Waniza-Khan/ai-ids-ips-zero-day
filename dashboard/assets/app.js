@@ -229,8 +229,10 @@ $('#labStack').innerHTML = SL.map((s, i) => `<i id="st${s[0]}" style="background
 })();
 let shown = 0;
 function labUpdate() {
-  const sc = 100 * SL.reduce((a, s, i) => a + W4[i] * vals[s[0]], 0);
-  SL.forEach((s, i) => { $('#v' + s[0]).textContent = vals[s[0]].toFixed(2); $('#st' + s[0]).style.width = (W4[i] * vals[s[0]] * 100) + '%'; });
+  // same rule as ids/scoring.py: anomaly magnitude = the stronger of A (flow shape) and C (host behaviour)
+  const eff = { A: Math.max(vals.A, vals.C), C: vals.C, R: vals.R, P: vals.P };
+  const sc = 100 * SL.reduce((a, s, i) => a + W4[i] * eff[s[0]], 0);
+  SL.forEach((s, i) => { $('#v' + s[0]).textContent = vals[s[0]].toFixed(2); $('#st' + s[0]).style.width = (W4[i] * eff[s[0]] * 100) + '%'; });
   $$('#sliders input').forEach(r => r.style.setProperty('--p', (r.value * 100) + '%'));
   const cls = sc >= D.config.zero_day ? ['Zero-Day Threat', 'zd'] : sc >= D.config.suspicious ? ['Suspicious', 'susp'] : ['Normal', 'normal'];
   const act = sc >= D.config.block ? 'BLOCK_IP' : sc >= D.config.zero_day ? 'DROP_FLOW' : sc >= D.config.suspicious ? 'THROTTLE' : 'ALLOW';
