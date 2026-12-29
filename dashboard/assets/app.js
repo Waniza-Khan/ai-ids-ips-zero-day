@@ -384,7 +384,7 @@ lb.addEventListener('click', e => { if (e.target !== $('img', lb)) closeLb(); })
 
 /* ---------------- team ---------------- */
 const TEAM = [['Waniza Khan', '24BSSW079', 'WK'], ['Syeda Siddiqa', '24BSSW007', 'SS'], ['Mariam Memon', '24BSSW029', 'MM']];
-$('#teamGrid').innerHTML = TEAM.map(t => `<div class="card glass spot member tilt"><div class="avatar">${t[2]}</div><h3>${t[0]}</h3><span class="roll">${t[1]}</span><p>BSSW &middot; Team Cipher</p></div>`).join('');
+$('#teamGrid').innerHTML = TEAM.map(t => `<div class="card glass spot member tilt"><div class="avatar">${t[2]}</div><h3>${t[0]}</h3><span class="roll">${t[1]}</span><p>BSSW &middot; Team Triad</p></div>`).join('');
 bindTilt($$('.member'), 10); bindTilt($$('.stat'), 6);
 
 /* ---------------- scroll animations ---------------- */
