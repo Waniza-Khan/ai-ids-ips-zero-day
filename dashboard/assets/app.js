@@ -367,7 +367,7 @@ window.ov = async function (decision) {
   try {
     const r = await fetch('/api/override', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ip, decision, analyst: 'dashboard', reason: 'manual override from dashboard' }) });
     const j = await r.json(); toast(j.ok ? `Override recorded in the secure log: ${decision} ${ip}` : 'Error: ' + j.error);
-  } catch (e) { toast('Start the server first: python scripts/serve_dashboard.py'); }
+  } catch (e) { toast('Override needs the local server (python scripts/serve_dashboard.py); it is not available on the static web version'); }
 };
 
 /* ---------------- gallery ---------------- */
