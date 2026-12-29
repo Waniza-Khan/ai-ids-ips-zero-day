@@ -81,7 +81,7 @@ code{font-family:var(--mono);font-size:.85em;background:rgba(255,255,255,.07);pa
 .pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);backdrop-filter:blur(8px);font-size:.82rem;color:var(--muted);margin-bottom:22px}
 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-h1{font-size:clamp(2.5rem,5.6vw,4.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:900}
+h1{font-size:clamp(2.5rem,5vw,4.1rem);line-height:1.04;letter-spacing:-.035em;font-weight:900}
 h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
 h1 .ch{display:inline-block;will-change:transform}
 h1 em{font-style:normal;background:linear-gradient(120deg,#60a5fa,#22d3ee 50%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
