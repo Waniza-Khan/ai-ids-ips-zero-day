@@ -380,30 +380,11 @@ $('#gallery').addEventListener('click', e => { const s = e.target.closest('.shot
 const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); lenis && lenis.start(); };
 lb.addEventListener('click', e => { if (e.target !== $('img', lb)) closeLb(); }); addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 
-/* ---------------- deliverables ---------------- */
-const GH = 'https://github.com/Waniza-Khan/ai-ids-ips-zero-day';
-const ICO = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
-const DELS = [
-  ['Working prototype', 'Complete IDS/IPS in Python', 'A streaming pipeline: capture, features, ML detection, threat score, automated IPS, secure log, reports. Runs on PCAP files or a live interface.', [['GitHub repository', GH, 'open'], ['Core package ids/', GH + '/tree/main/ids', 'ids/'], ['Run scripts scripts/', GH + '/tree/main/scripts', 'scripts/']]],
-  ['Dataset', 'Training and testing traffic', 'Two PCAPs generated with Scapy: benign-only training traffic (19,988 packets) and a 6-hour test capture (35,335 packets) with six attack types. Ground-truth labels are used for evaluation only.', [['train_normal.pcap', '../data/train_normal.pcap', '3.1 MB'], ['test_mixed.pcap', '../data/test_mixed.pcap', '5.6 MB'], ['labels.json', '../data/labels.json', 'truth']]],
-  ['Visualizations', 'Anomalies and detection patterns', 'Cluster plot, decision boundary, time series, threat heat map, ROC curve, confusion matrix, score distribution and per-attack detection.', [['Open the analytics gallery', '#analytics', 'scroll'], ['All figures (folder)', '../reports/figures/', 'png']]],
-  ['Performance evaluation report', 'Metrics and honest analysis', 'Accuracy, false positive rate, zero-day detection rate, speed, response time and log integrity for both models, with per-attack results and limitations.', [['Project report (PDF), section 6', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['performance_evaluation.md', '../reports/performance_evaluation.md', 'md'], ['metrics.json', '../reports/metrics.json', 'json']]],
-  ['Documentation', 'Methodology and algorithms', 'Architecture, features, statistics, Isolation Forest and One-Class SVM, probability model, the weighted threat-scoring formula, IPS rules and the secure log design.', [['Project report (PDF)', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['Project report (Word)', '../docs/AI_IDS_IPS_Report.docx', 'docx'], ['README', '../README.md', 'md']]],
-  ['Security recommendations', 'Improving enterprise posture', 'Eight recommendations: keep models current, human in the loop, protect log evidence, defence in depth, harden authentication, watch DNS and egress, integrate with the SOC, validate continuously.', [['Project report (PDF), section 9', '../docs/AI_IDS_IPS_Report.pdf', 'pdf'], ['Daily / weekly reports', '../reports/periodic/', 'md'], ['Forensic report', '../reports/forensic_report.md', 'md']]],
-];
-$('#dTabs').innerHTML = DELS.map((d, i) => `<button class="d-tab${i ? '' : ' on'}" data-i="${i}" role="tab"><span class="n">${i + 1}</span><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('');
-function showDel(i, animate) {
-  const d = DELS[i], p = $('#dPanel');
-  p.innerHTML = `<span class="st">&#10003; Delivered</span><h3>${d[0]}</h3><p>${d[2]}</p><ul>${d[3].map(l => `<li><a href="${l[1]}" ${l[1].startsWith('#') ? 'data-scroll' : 'target="_blank" rel="noopener"'}>${ICO}${l[0]}<span>${l[2]}</span></a></li>`).join('')}</ul>`;
-  $$('a[data-scroll]', p).forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.getAttribute('href')); }));
-  if (anim && animate) gsap.from(p.children, { y: 18, opacity: 0, duration: .5, stagger: .07, ease: 'power3.out' });
-}
-$('#dTabs').addEventListener('click', e => { const b = e.target.closest('.d-tab'); if (!b) return; $$('.d-tab').forEach(x => x.classList.toggle('on', x === b)); showDel(+b.dataset.i, true); });
-showDel(0, false);
+
 
 /* ---------------- team ---------------- */
 const TEAM = [['Waniza Khan', '24BSSW079', 'WK'], ['Syeda Siddiqa', '24BSSW007', 'SS'], ['Mariam Memon', '24BSSW029', 'MM']];
-$('#teamGrid').innerHTML = TEAM.map(t => `<div class="card glass spot member tilt"><div class="avatar">${t[2]}</div><h3>${t[0]}</h3><span class="roll">${t[1]}</span><p>BSSW &middot; Team Zero Hour</p></div>`).join('');
+$('#teamGrid').innerHTML = TEAM.map(t => `<div class="card glass spot member tilt"><div class="avatar">${t[2]}</div><h3>${t[0]}</h3><span class="roll">${t[1]}</span><p>BSSW &middot; Team Nyx</p></div>`).join('');
 bindTilt($$('.member'), 10); bindTilt($$('.stat'), 6);
 
 /* ---------------- scroll animations ---------------- */
@@ -450,14 +431,13 @@ function scrollAnims() {
   $$('.shot').forEach((s, i) => {
     gsap.from(s, { y: 70, opacity: 0, scale: .94, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } });
   });
-  // deliverables + team
-  gsap.from('.d-tab', { x: -40, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#dTabs', start: 'top 85%' } });
+  // team
   gsap.from('.member', { y: 80, opacity: 0, rotationX: -25, transformPerspective: 900, stagger: .15, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '#teamGrid', start: 'top 85%' } });
   // footer
   gsap.fromTo('.foot-bg', { yPercent: 25 }, { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   gsap.from('.foot-grid > *', { y: 40, opacity: 0, stagger: .1, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '.foot-grid', start: 'top 92%' } });
   // scroll spy
-  ['pipeline', 'lab', 'results', 'feed', 'analytics', 'deliver', 'team'].forEach(id => ST.create({ trigger: '#' + id, start: 'top 55%', end: 'bottom 55%',
+  ['pipeline', 'lab', 'results', 'feed', 'analytics', 'team'].forEach(id => ST.create({ trigger: '#' + id, start: 'top 55%', end: 'bottom 55%',
     onToggle: s => { if (s.isActive) $$('#links a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id)); } }));
   ST.create({ trigger: '.hero', start: 'top top', end: 'bottom 55%', onToggle: s => { if (s.isActive) $$('#links a').forEach(a => a.classList.remove('active')); } });
   addEventListener('load', () => ST.refresh());
