@@ -393,9 +393,7 @@ function scrollAnims() {
   // hero intro
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.from('.nav', { y: -60, opacity: 0, duration: 1 }, 0)
-    .from('.pill', { y: 20, opacity: 0, duration: .9 }, .15)
     .from('#h1 .ch', { yPercent: 115, rotate: 5, duration: 1.2, stagger: .018 }, .25)
-    .fromTo('#h1 u', { '--u': 0 }, { '--u': 1, duration: 1.1, ease: 'power3.inOut' }, 1.1)
     .from('.hero .lead, .hero .cta, .hero-stats', { y: 30, opacity: 0, duration: 1, stagger: .12 }, .8)
     .from('.shield-stage', { scale: .6, opacity: 0, rotate: -10, duration: 1.6, ease: 'elastic.out(1,.7)' }, .5)
     .from('.rings i', { scale: .4, opacity: 0, duration: 1.4, stagger: .15 }, .4)
